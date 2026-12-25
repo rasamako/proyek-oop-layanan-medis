@@ -2,8 +2,6 @@
 
 Aplikasi web Flask dengan SQLite dan Repository Pattern. Model OOP tetap terpisah dari SQL.
 
-> Nama pasien pada data contoh di basis data adalah nama karangan.
-
 ## Bagian 1: Identitas Kelompok & Deskripsi Aplikasi
 
 | No | Nama | NIM |

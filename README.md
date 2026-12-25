@@ -9,7 +9,7 @@ Table Inheritance (STI), dan rehydration objek.
 
 | No | Nama | NIM |
 | -- | ---- | --- |
-| 1 | Muhammad nailul falaq | 25063027 |
+| 1 | Muhammad Nailul Falaq | 25063027 |
 | 2 | Muhammad Yoni Saputra | 25063008 |
 | 3 | Fawwaz Rakha Prabaswara | 25063039 |
 | 4 | Satria Muhammad is Prayogaswara | 25063031 |
