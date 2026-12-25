@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edit Layanan</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><header><div><span class="eyebrow">SISTEM INFORMASI KLINIK</span><h1>Edit layanan medis</h1><p>Perbarui data layanan klinik.</p></div></header>
+<main><section class="panel">
+{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
+{% set layanan = data.layanan %}
+{% set jenis_terpilih = request.form.get('jenis', layanan.jenis) %}
+<form method="post" class="form-grid">
+<label>Jenis layanan<select name="jenis" id="jenis" onchange="aturField()" required>
+<option {% if jenis_terpilih == 'Pemeriksaan Umum' %}selected{% endif %}>Pemeriksaan Umum</option>
+<option {% if jenis_terpilih == 'Tindakan Gigi' %}selected{% endif %}>Tindakan Gigi</option>
+<option {% if jenis_terpilih == 'Laboratorium' %}selected{% endif %}>Laboratorium</option></select></label>
+<label>Nama pasien<input name="nama_pasien" value="{{ request.form.get('nama_pasien', layanan.nama_pasien) }}" required></label>
+<label>Nama layanan<input name="nama_layanan" value="{{ request.form.get('nama_layanan', layanan.nama_layanan) }}" required></label>
+<label>Biaya dasar (Rp)<input type="text" class="rupiah" name="biaya_dasar" inputmode="numeric" autocomplete="off" value="{{ request.form.get('biaya_dasar', layanan.biaya_dasar)|ribuan }}" required></label>
+<label class="khusus" id="admin">Biaya admin (Rp)<input type="text" class="rupiah" name="biaya_admin" inputmode="numeric" autocomplete="off" value="{{ request.form.get('biaya_admin', layanan.biaya_admin if layanan.jenis == 'Pemeriksaan Umum' else 0)|ribuan }}"></label>
+<label class="khusus" id="bahan">Biaya bahan medis (Rp)<input type="text" class="rupiah" name="biaya_bahan_medis" inputmode="numeric" autocomplete="off" value="{{ request.form.get('biaya_bahan_medis', layanan.biaya_bahan_medis if layanan.jenis == 'Tindakan Gigi' else 0)|ribuan }}"></label>
+<label class="khusus" id="sampel">Jumlah sampel<input type="number" name="jumlah_sampel" min="1" step="1" inputmode="numeric" value="{{ request.form.get('jumlah_sampel', layanan.jumlah_sampel if layanan.jenis == 'Laboratorium' else 1) }}"></label>
+<div class="form-action"><button type="submit">Simpan perubahan</button> <a class="back" href="{{ url_for('index') }}">Kembali</a></div>
+</form></section></main>
+<script>
+function aturField(){const j=document.getElementById('jenis').value;
+document.getElementById('admin').style.display=j==='Pemeriksaan Umum'?'flex':'none';
+document.getElementById('bahan').style.display=j==='Tindakan Gigi'?'flex':'none';
+document.getElementById('sampel').style.display=j==='Laboratorium'?'flex':'none';}
+aturField();
+</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+<script src="{{ url_for('static', filename='rupiah.js') }}"></script>
+</body></html>

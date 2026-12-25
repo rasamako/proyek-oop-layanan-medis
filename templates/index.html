@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manajemen Klinik</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header><div><span class="eyebrow">SISTEM INFORMASI KLINIK</span><h1>Manajemen Layanan Klinik</h1>
+<p>Kelola layanan medis dan ringkasan biaya pasien.</p></div></header>
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}
+  {% endwith %}
+  <section class="summary">
+    <div class="stat"><span>Total layanan tercatat</span><strong>{{ daftar|length }}</strong></div>
+    <div class="stat"><span>Total biaya layanan</span><strong>{{ total_pendapatan|rupiah }}</strong></div>
+    {% for jenis, info in ringkasan.items() %}
+    <div class="stat"><span>{{ jenis }} ({{ info.jumlah }} layanan)</span><strong>{{ info.total|rupiah }}</strong></div>
+    {% endfor %}
+  </section>
+
+  <section class="panel">
+    <h2>Tambah layanan medis</h2>
+    <form action="{{ url_for('tambah') }}" method="post" class="form-grid">
+      <label>Jenis layanan
+        <select name="jenis" id="jenis" required onchange="aturField()">
+          <option value="">-- Pilih jenis --</option>
+          <option>Pemeriksaan Umum</option><option>Tindakan Gigi</option><option>Laboratorium</option>
+        </select>
+      </label>
+      <label>Nama pasien<input name="nama_pasien" required maxlength="100" placeholder="Nama pasien"></label>
+      <label>Nama layanan<input name="nama_layanan" required maxlength="120" placeholder="Contoh: Konsultasi dokter"></label>
+      <label>Biaya dasar (Rp)<input type="text" class="rupiah" name="biaya_dasar" inputmode="numeric" autocomplete="off" required></label>
+      <label class="khusus" id="admin">Biaya admin (Rp)<input type="text" class="rupiah" name="biaya_admin" inputmode="numeric" autocomplete="off" value="0"></label>
+      <label class="khusus" id="bahan">Biaya bahan medis (Rp)<input type="text" class="rupiah" name="biaya_bahan_medis" inputmode="numeric" autocomplete="off" value="0"></label>
+      <label class="khusus" id="sampel">Jumlah sampel<input type="number" name="jumlah_sampel" min="1" step="1" inputmode="numeric" value="1"></label>
+      <div class="form-action"><button type="submit">+ Simpan layanan</button></div>
+    </form>
+    <p class="hint">Rumus: Pemeriksaan Umum = biaya dasar + admin; Tindakan Gigi = biaya dasar + bahan medis; Laboratorium = biaya dasar × jumlah sampel.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Daftar layanan</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Pasien</th><th>Jenis</th><th>Nama layanan</th><th>Rincian</th><th>Total biaya</th><th>Waktu</th><th>Aksi</th></tr></thead>
+      <tbody>
+      {% for item in daftar %}
+        {% set layanan = item.layanan %}
+        <tr>
+          <td>{{ layanan.nama_pasien }}</td><td><span class="tag">{{ layanan.jenis }}</span></td>
+          <td>{{ layanan.nama_layanan }}</td>
+          <td>
+            {% if layanan.jenis == "Pemeriksaan Umum" %}Admin: {{ layanan.biaya_admin|rupiah }}
+            {% elif layanan.jenis == "Tindakan Gigi" %}Bahan medis: {{ layanan.biaya_bahan_medis|rupiah }}
+            {% else %}Sampel: {{ layanan.jumlah_sampel }}{% endif %}
+          </td>
+          <td class="money">{{ layanan.hitung_total_biaya()|rupiah }}</td>
+          <td class="waktu">{{ item.created_at }}</td>
+          <td class="actions"><a href="{{ url_for('edit', id_data=item.id) }}">Edit</a>
+            <form action="{{ url_for('hapus', id_data=item.id) }}" method="post" onsubmit="return confirm('Hapus data ini?')"><button class="danger" type="submit">Hapus</button></form></td>
+        </tr>
+      {% else %}<tr><td colspan="7" class="empty">Belum ada data layanan.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+</main>
+<footer>Proyek OOP Semester 3 · Kelompok 5</footer>
+<script>
+function aturField() {
+  const jenis = document.getElementById('jenis').value;
+  document.getElementById('admin').style.display = jenis === 'Pemeriksaan Umum' ? 'flex' : 'none';
+  document.getElementById('bahan').style.display = jenis === 'Tindakan Gigi' ? 'flex' : 'none';
+  document.getElementById('sampel').style.display = jenis === 'Laboratorium' ? 'flex' : 'none';
+}
+aturField();
+</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+<script src="{{ url_for('static', filename='rupiah.js') }}"></script>
+</body></html>
